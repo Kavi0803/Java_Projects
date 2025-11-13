@@ -1,0 +1,61 @@
+import java.util.*;
+
+class Employee {
+    String name;
+    char[] attendance;
+    int presentDays;
+
+    Employee(String name, int days) {
+        this.name = name;
+        this.attendance = new char[days];
+    }
+
+    void calculate() {
+        presentDays = 0;
+        for (char c : attendance)
+            if (c == 'P' || c == 'p') presentDays++;
+    }
+
+    double getPercentage(int totalDays) {
+        return (presentDays * 100.0) / totalDays;
+    }
+}
+
+public class AttendanceTracker {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter number of employees: ");
+        int n = sc.nextInt();
+        System.out.print("Enter number of working days: ");
+        int d = sc.nextInt();
+        sc.nextLine();
+
+        Employee[] employees = new Employee[n];
+        for (int i = 0; i < n; i++) {
+            System.out.print("\nEnter employee name: ");
+            String name = sc.nextLine();
+            employees[i] = new Employee(name, d);
+            System.out.println("Enter attendance (P/A) for " + d + " days:");
+            for (int j = 0; j < d; j++) {
+                employees[i].attendance[j] = sc.next().charAt(0);
+            }
+            sc.nextLine();
+            employees[i].calculate();
+        }
+
+        System.out.println("\n--- Attendance Report ---");
+        for (Employee e : employees)
+            System.out.println(e.name + " | Present: " + e.presentDays + "/" + d +
+                    " | Percentage: " + String.format("%.2f", e.getPercentage(d)) + "%");
+
+        Employee punctual = employees[0];
+        for (Employee e : employees)
+            if (e.presentDays > punctual.presentDays) punctual = e;
+        System.out.println("\nMost punctual employee: " + punctual.name);
+
+        System.out.println("\nEmployees below 75% attendance:");
+        for (Employee e : employees)
+            if (e.getPercentage(d) < 75)
+                System.out.println(e.name + " (" + String.format("%.2f", e.getPercentage(d)) + "%)");
+    }
+}
